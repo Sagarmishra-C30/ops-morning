@@ -29,6 +29,22 @@ function dates(today: string, { start, end }: Limits): string[] {
   return Array.from({ length: end - start + 1 }, (_, index) => dateOffset(today, start + index));
 }
 
+export function findMissingServiceDays(rows: Row[], today: string, services: readonly string[]) {
+  const byDate = Map.groupBy(rows, (row) => row.date);
+  const firstDate = [...byDate.keys()].sort()[0];
+  const missing: { date: string; service: string }[] = [];
+  if (firstDate === undefined) return missing;
+
+  for (let date = firstDate; date <= today; date = dateOffset(date, 1)) {
+    const reported = new Set(byDate.get(date)?.map((row) => row.service));
+    for (const service of services) {
+      if (!reported.has(service)) missing.push({ date, service });
+    }
+    if (date === today) break;
+  }
+  return missing;
+}
+
 function errorRate(errors: number, requests: number): number | null {
   return requests > 0 ? errors / requests : null;
 }

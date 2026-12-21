@@ -2,21 +2,26 @@ import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import overview from './api/overview.ts';
 
-const page = readFileSync(new URL('./public/index.html', import.meta.url));
+const assets = new Map([
+  ['/index.html', { type: 'text/html', body: readFileSync(new URL('./public/index.html', import.meta.url)) }],
+  ['/style.css', { type: 'text/css', body: readFileSync(new URL('./public/style.css', import.meta.url)) }],
+  ['/app.js', { type: 'text/javascript', body: readFileSync(new URL('./public/app.js', import.meta.url)) }],
+]);
 const host = '127.0.0.1';
 const port = Number(process.env.PORT ?? 3000);
 
 createServer((request, response) => {
-  const path = request.url?.split('?', 1)[0];
+  const path = request.url?.split('?', 1)[0] ?? '';
 
   if (path === '/api/overview') {
     overview(request, response);
     return;
   }
 
-  if (path === '/' || path === '/index.html') {
-    response.setHeader('Content-Type', 'text/html; charset=utf-8');
-    response.end(page);
+  const asset = assets.get(path === '/' ? '/index.html' : path);
+  if (asset) {
+    response.setHeader('Content-Type', `${asset.type}; charset=utf-8`);
+    response.end(asset.body);
     return;
   }
 
