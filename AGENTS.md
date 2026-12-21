@@ -55,8 +55,8 @@ An operations lead opens this page first each morning. They have ten minutes and
 - Flag this week or today against normal if error rate rises at least 50% and 0.2 percentage points, or p95 rises at least 50% and 50 ms. Use the median daily p95 for each week.
 - Lead with the top alert. Rank flags by largest triggering relative increase, with alphabetical ties, then list steady services alphabetically. Reasons name the comparison and give both values. Show p95 only in reasons and selected-service detail.
 - The real-file test expects no flags on October 20 and a `search` flag on October 21.
-- Count missing p95 on lines 39 and 115, leave latency gaps, and keep the other metrics.
-- Exclude and flag line 153. Its numbers, position, and the October 19 gap suggest `web-gateway`. Leave the gap visible.
+- Count missing p95 on rows 38 and 114, leave latency gaps, and keep the other metrics.
+- Exclude and flag row 152 for its unknown service. Leave the October 19 `web-gateway` gap visible.
 - Keep the out-of-order October 25–26 rows, use calendar dates, and report the ordering issue.
 - Count the October 12 `payments-api` duplicate once and show both source rows.
 - Flag the negative October 9 `search` cost and exclude it from cost averages. Keep the other metrics.
