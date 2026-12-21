@@ -86,7 +86,9 @@ function renderServices(services) {
   document.getElementById('services').replaceChildren(...services.map((service) => {
     const item = element('li', undefined, service.flagged ? 'flagged' : '');
     const info = element('div', undefined, 'service-info');
-    info.append(element('span', service.flagged ? 'Worsening' : 'Steady', 'service-state'));
+    const state = service.flagged ? 'Worsening'
+      : service.summary.week.requestsPerDay.reported === 0 ? 'No data' : 'Steady';
+    info.append(element('span', state, 'service-state'));
     if (service.flagged) {
       const reasons = element('ul', undefined, 'reasons');
       reasons.append(...service.reasons.map((reason) => element('li', reason)));

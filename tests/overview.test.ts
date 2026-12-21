@@ -42,7 +42,7 @@ test('the real handler includes all services, bounded rates, finite totals, and 
 
 test('the service filter selects the summary and daily data and preserves a missing day', (context) => {
   const all = requestOverview(context, '/api/overview');
-  const selected = requestOverview(context, '/api/overview?service=web-gateway');
+  const selected = requestOverview(context, '/api/overview?note=day?&service=web-gateway');
   assert.equal(selected.status, 200);
   assert.equal(selected.body.service, 'web-gateway');
   assert.equal(selected.body.answer, 'web-gateway is steady.');
@@ -56,6 +56,21 @@ test('the service filter selects the summary and daily data and preserves a miss
 test('the overview gives a plain steady message when all eight services are steady', (context) => {
   const { body } = requestOverview(context, '/api/overview', createOverview(raw, '2026-10-20'));
   assert.equal(body.answer, 'All 8 services are steady.');
+});
+
+test('a service that reported normally but has no rows this week shows no data', (context) => {
+  const fields = { region: 'ap-southeast-1', requests: 1000, errors: 10, p95_ms: 100, cost_usd: 5 };
+  const handler = createOverview([
+    { ...fields, date: '2026-10-07', service: 'search' },
+    { ...fields, date: '2026-10-14', service: 'ledger' },
+  ]);
+  const selected = requestOverview(context, '/api/overview?service=search', handler);
+  assert.equal(selected.body.answer, 'No data this week for search.');
+  assert.equal(selected.body.summary.normal.requestsPerDay.reported, 1);
+  assert.equal(selected.body.summary.week.requestsPerDay.reported, 0);
+  const all = requestOverview(context, '/api/overview', handler);
+  assert.match(all.body.answer, /^No data this week for .*\bsearch\b/);
+  assert.doesNotMatch(all.body.answer, /\bledger\b/);
 });
 
 test('the API gives relative per-day changes and error-rate change in percentage points', (context) => {

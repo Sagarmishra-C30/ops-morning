@@ -45,17 +45,24 @@ function buildReports(source: unknown, date?: string): Map<string, string> {
   const missingServiceDays = findMissingServiceDays(rows, today, serviceNames);
   const shared = { today, periods, services: serviceList, problemCounts, problems, missingServiceDays };
   const top = serviceList[0];
+  const unreported = serviceList.filter(({ summary }) => summary.week.requestsPerDay.reported === 0)
+    .map(({ service }) => service);
+  const allAnswer = top?.flagged ? `Look at ${top.service}: ${top.reasons[0]}.`
+    : unreported.length > 0 ? `No data this week for ${unreported.join(', ')}.`
+      : `All ${serviceList.length} services are steady.`;
 
   reports.set('', JSON.stringify({
     ...shared, service: null, summary, changes: changes(summary),
-    answer: top?.flagged ? `Look at ${top.service}: ${top.reasons[0]}.` : `All ${serviceList.length} services are steady.`,
+    answer: allAnswer,
   }));
 
   for (const [index, selected] of services.entries()) {
     const item = serviceList[index];
     reports.set(selected.service, JSON.stringify({
       ...shared, service: selected.service, summary: selected.summary, changes: changes(selected.summary), daily: selected.daily,
-      answer: item.flagged ? `Look at ${item.service}: ${item.reasons[0]}.` : `${item.service} is steady.`,
+      answer: item.flagged ? `Look at ${item.service}: ${item.reasons[0]}.`
+        : unreported.includes(item.service) ? `No data this week for ${item.service}.`
+          : `${item.service} is steady.`,
     }));
   }
   return reports;
@@ -72,7 +79,7 @@ export function createOverview(source: unknown, date?: string) {
       return;
     }
 
-    const service = new URLSearchParams(request.url?.split('?', 2)[1]).get('service');
+    const service = new URL(request.url ?? '', 'http://localhost').searchParams.get('service');
     const report = service === '' ? undefined : reports.get(service ?? '');
     if (report === undefined) {
       response.statusCode = 404;
