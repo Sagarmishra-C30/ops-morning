@@ -50,9 +50,17 @@ An operations lead opens this page first each morning. They have ten minutes and
 
 ## Decisions (filled in after looking at the data; don't re-derive)
 
-- The three numbers: _to decide_
-- "Getting worse" means: _to decide_
-- How each data problem is handled: _to decide_
+- Metrics takes `today` (latest file date for the API). This week is seven calendar days through today. Normal is the prior seven days.
+- Compare this week with normal for the selection (all services by default) using total errors ÷ total requests, requests/day, and cost/day. For each per-day number, average each service over its own reported days, then add the service averages. Show gaps such as “6 of 7 days”.
+- Flag this week or today against normal if error rate rises at least 50% and 0.2 percentage points, or p95 rises at least 50% and 50 ms. Use the median daily p95 for each week.
+- Lead with the top alert. Rank flags by largest triggering relative increase, with alphabetical ties, then list steady services alphabetically. Reasons name the comparison and give both values. Show p95 only in reasons and selected-service detail.
+- The real-file test expects no flags on October 20 and a `search` flag on October 21.
+- Count missing p95 on lines 39 and 115, leave latency gaps, and keep the other metrics.
+- Exclude and flag line 153. Its numbers, position, and the October 19 gap suggest `web-gateway`. Leave the gap visible.
+- Keep the out-of-order October 25–26 rows, use calendar dates, and report the ordering issue.
+- Count the October 12 `payments-api` duplicate once and show both source rows.
+- Flag the negative October 9 `search` cost and exclude it from cost averages. Keep the other metrics.
+- Keep the elevated `search` readings from October 21 and show them through alerts and selected-service detail.
 
 ## Things that break without an error until they run
 
@@ -82,6 +90,13 @@ Node runs our `.ts` files by deleting the types. Some TypeScript can't survive t
 - Comment only to explain why, never what.
 - When a phase is done, show me what changed and suggest a commit message. Commit and push only after I say yes.
 - Commit messages describe the change only: no tool or agent trailers.
+
+## Production readiness review
+
+- Check data cleaning, metrics, the API, and the page independently and together. Exercise edge cases and check for regressions.
+- Simplify redundant code where it preserves behavior.
+- Check loading, error, and selected-service states. If the API is unavailable, show a clear error without displaying misleading numbers.
+- Smoke-test the deployed preview when available and report any release blockers.
 
 ## Done means
 
