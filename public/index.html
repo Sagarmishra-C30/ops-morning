@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ops Morning</title>
+  </head>
+  <body>
+    <main>
+      <p id="overview" role="status">Loading…</p>
+    </main>
+    <script type="module">
+      const overview = document.getElementById('overview');
+
+      try {
+        const response = await fetch('/api/overview');
+        if (!response.ok) {
+          throw new Error('Overview request failed');
+        }
+        overview.textContent = await response.text();
+      } catch {
+        overview.textContent = 'Could not load the overview.';
+      }
+    </script>
+  </body>
+</html>
