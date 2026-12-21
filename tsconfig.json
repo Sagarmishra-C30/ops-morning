@@ -3,6 +3,8 @@
     "target": "ES2024",
     "module": "NodeNext",
     "types": ["node"],
+    // Resolve Node types from the project when Vercel extends this config from a temporary directory.
+    "typeRoots": ["./node_modules/@types"],
     "strict": true,
     "noEmit": true,
     "resolveJsonModule": true,
