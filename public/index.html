@@ -4,23 +4,74 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Ops Morning</title>
+    <link rel="stylesheet" href="/style.css">
+    <script type="module" src="/app.js"></script>
   </head>
   <body>
     <main>
-      <p id="overview" role="status">Loading…</p>
-    </main>
-    <script type="module">
-      const overview = document.getElementById('overview');
+      <header class="page-header">
+        <div>
+          <h1>Ops Morning</h1>
+          <p id="as-of" class="muted" hidden></p>
+        </div>
+        <label class="filter" for="service">
+          Service
+          <select id="service">
+            <option value="">All services</option>
+            <option>auth-api</option>
+            <option>ledger</option>
+            <option>media-resize</option>
+            <option>notifications</option>
+            <option>payments-api</option>
+            <option>reports</option>
+            <option>search</option>
+            <option>web-gateway</option>
+          </select>
+        </label>
+      </header>
 
-      try {
-        const response = await fetch('/api/overview');
-        if (!response.ok) {
-          throw new Error('Overview request failed');
-        }
-        overview.textContent = await response.text();
-      } catch {
-        overview.textContent = 'Could not load the overview.';
-      }
-    </script>
+      <p id="status" class="status" role="status">Loading overview…</p>
+      <div id="overview" hidden>
+        <section aria-labelledby="answer">
+          <h2 id="answer" class="answer" tabindex="-1"></h2>
+          <p id="periods" class="periods muted"></p>
+          <div id="summary" class="summary"></div>
+          <p id="summary-coverage" class="summary-coverage muted" hidden></p>
+        </section>
+
+        <section class="section" aria-labelledby="services-heading">
+          <h2 id="services-heading">Services</h2>
+          <ul id="services" class="services"></ul>
+        </section>
+
+        <section id="detail" class="section" aria-labelledby="detail-heading" hidden>
+          <h2 id="detail-heading"></h2>
+          <p id="latency-coverage" class="muted" hidden></p>
+          <div class="table-scroll" tabindex="0" role="region" aria-labelledby="detail-heading">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Date</th>
+                  <th scope="col">Error rate</th>
+                  <th scope="col">Requests</th>
+                  <th scope="col">Cost</th>
+                  <th scope="col">p95 latency</th>
+                </tr>
+              </thead>
+              <tbody id="daily"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="data-problems" class="section" aria-labelledby="problems-heading" hidden>
+          <h2 id="problems-heading">Data problems</h2>
+          <ul id="problem-counts" class="problem-counts"></ul>
+          <details id="source-disclosure">
+            <summary>View source rows</summary>
+            <ul id="problem-rows" class="problem-rows"></ul>
+          </details>
+        </section>
+      </div>
+    </main>
   </body>
 </html>
